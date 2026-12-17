@@ -1,0 +1,13 @@
+App(
+    appid="claude_meter",
+    name="Claude Monitor",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="claude_meter_app",
+    requires=["gui", "cli", "notification"],
+    stack_size=2 * 1024,
+    fap_version="1.0",
+    fap_icon="claude_meter_10px.png",
+    fap_category="USB",
+    fap_author="Kota USB",
+    fap_description="Claude Code plan usage (5-hour and weekly limits) pushed from the PC over USB.",
+)
