@@ -18,7 +18,7 @@ import serial
 from serial.tools import list_ports
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from claude_usage import fetch_usage, log, seconds_until  # noqa: E402
+from claude_usage import cached_usage, log, seconds_until  # noqa: E402
 
 FLIPPER_VID, FLIPPER_PID = 0x0483, 0x5740
 SESSION_MINS, WEEK_MINS = 300, 10080
@@ -81,7 +81,7 @@ def run(args) -> None:
                     if age >= args.interval or (state == b"R" and age >= 10):
                         fetched = time.time()
                         try:
-                            usage = fetch_usage()
+                            usage = cached_usage()
                         except Exception as e:  # keep showing the last good numbers
                             log(f"usage fetch failed: {e}")
                             if usage is None:
@@ -114,7 +114,7 @@ if __name__ == "__main__":
         sys.stdout = sys.stderr = open(log_path, "a", encoding="utf-8", buffering=1)
     a.interval = max(30, a.interval)
     if a.once:
-        print(build_frame(fetch_usage(), time.time()).decode())
+        print(build_frame(cached_usage(), time.time()).decode())
     else:
         try:
             run(a)

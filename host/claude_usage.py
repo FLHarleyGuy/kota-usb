@@ -99,6 +99,36 @@ def fetch_usage() -> dict:
         return get_usage(renew_token(token))
 
 
+CACHE = Path.home() / ".kota-usb" / "claude_usage.json"
+FALLBACK_AGE = 900  # serve an older reading for up to 15 min if the endpoint says 429
+
+
+def cached_usage(max_age: float = 90) -> dict:
+    """fetch_usage(), shared through a cache file so the Flipper bridge and the
+    floater make one request between them. The endpoint rate-limits hard (429)."""
+    try:
+        cached = json.loads(CACHE.read_text(encoding="utf-8"))
+        age = time.time() - cached["at"]
+    except (OSError, ValueError, KeyError):
+        cached, age = None, None
+    if cached and age < max_age:
+        return cached["usage"]
+    try:
+        usage = fetch_usage()
+    except (urllib.error.URLError, TimeoutError) as e:
+        if cached and age < FALLBACK_AGE and getattr(e, "code", 429) == 429:
+            return cached["usage"]
+        raise
+    try:
+        CACHE.parent.mkdir(exist_ok=True)
+        tmp = CACHE.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"at": time.time(), "usage": usage}), encoding="utf-8")
+        os.replace(tmp, CACHE)
+    except OSError:
+        pass
+    return usage
+
+
 def seconds_until(iso: str | None, now: float) -> int:
     if not iso:
         return 0

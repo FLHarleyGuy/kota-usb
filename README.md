@@ -7,6 +7,9 @@ window and the weekly window, each with a live countdown to its reset. A small
 companion on your PC reads the numbers every two minutes and sends them to the
 Flipper through its USB serial console.
 
+No Flipper? The [desktop floater](#desktop-floater-no-flipper-needed) shows the
+same meters in a small always-on-top window, for Claude Code and Codex.
+
 This is a USB-only take on [cobanov/kota](https://github.com/cobanov/kota), which
 does the same thing over Bluetooth LE. Kota's Bluetooth link can be unreliable on
 Windows. If that's your situation, use this one. If Bluetooth works for you
@@ -86,6 +89,32 @@ To check your login without a Flipper:
 The header shows `OFFLINE` (no PC), `LINKED` (PC found, no numbers yet), `LIVE`,
 `STALE` (no update for over 5 minutes) or `API ERROR` (the PC couldn't read your
 usage; check the Claude login). The backlight stays on while the app is open.
+
+## Desktop floater (no Flipper needed)
+
+A small window that shows the same meters on your desktop, for Claude and Codex.
+
+```powershell
+.\windows\install-floater.ps1
+```
+
+That puts it on the Desktop and in startup and opens it. Drag it anywhere; the
+position is remembered. Right-click it for:
+
+- **Show:** pick which tools to display (Claude, Codex).
+- **Always on top**, **Opacity**, **Refresh now** (or double-click) and **Exit**.
+
+Bars turn amber at 70% and red at 90%. The dot next to each name is green when
+the numbers are fresh, amber when they're stale and red when the last read
+failed. `install-floater.ps1 -Remove` takes it away again.
+
+Codex limits come from `codex app-server`, from the Codex CLI or the Codex
+desktop app, signed in with a ChatGPT account. To add another tool, write a read
+function in `host/providers.py` and list it in `PROVIDERS`.
+
+The usage endpoint answers too many requests with HTTP 429, so the bridge and the
+floater share one Claude reading through `~/.kota-usb/claude_usage.json` instead
+of each asking separately.
 
 ## How it works
 
